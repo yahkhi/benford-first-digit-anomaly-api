@@ -9,6 +9,21 @@ from benford.core import (
     mad,
 )
 
+def test_first_digit_simple_number():
+    assert first_digit(123) == 1
+
+
+def test_first_digit_negative_number():
+    assert first_digit(-45) == 4
+
+
+def test_first_digit_small_decimal():
+    assert first_digit(0.0042) == 4
+
+
+def test_first_digit_zero():
+    assert first_digit(0) is None
+
 def test_benford_expected_sums_to_one():
     assert benford_expected().sum() == pytest.approx(1.0)
 
