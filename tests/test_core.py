@@ -1,6 +1,13 @@
 import pytest
+import numpy as np
 
-from benford.core import benford_expected, first_digit, first_digit_counts
+from benford.core import (
+    benford_expected,
+    chi_square_test,
+    first_digit,
+    first_digit_counts,
+    mad,
+)
 
 def test_benford_expected_sums_to_one():
     assert benford_expected().sum() == pytest.approx(1.0)
@@ -14,4 +21,20 @@ def test_first_digit_counts():
     counts = first_digit_counts([1, 12, 2, 0, -3])
     assert counts.tolist() == [2, 1, 1, 0, 0, 0, 0, 0, 0]
 
-    
+def test_perfect_benford_has_zero_mad_and_high_p():
+    counts = np.round(benford_expected() * 100_000).astype(int)
+    assert mad(counts) < 1e-4
+    _, p = chi_square_test(counts)
+    assert p > 0.99
+
+
+def test_equal_digits_do_not_match_benford():
+    counts = np.full(9, 1000)
+    _, p = chi_square_test(counts)
+    assert p < 0.001
+    assert mad(counts) > 0.03
+
+
+def test_empty_counts_raise_error():
+    with pytest.raises(ValueError):
+        mad(np.zeros(9, dtype=int))
