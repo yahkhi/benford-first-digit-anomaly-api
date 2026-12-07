@@ -38,3 +38,13 @@ def mad(counts):
         raise ValueError("Brak danych do przetestowania")
     observed = counts / total
     return float(np.mean(np.abs(observed - benford_expected())))
+
+def mad_verdict(value):
+    """Progi zgodności z rozkładem Benfordem według Nigriniego (źródło: Nigrini, M. J. (2012). Benford's Law: Applications for forensic accounting, auditing, and fraud detection. John Wiley & Sons)"""
+    if value <= 0.006:
+        return "close_conformity"
+    if value <= 0.012:
+        return "acceptable_conformity"
+    if value <= 0.015:
+        return "marginally_acceptable"
+    return "nonconformity"

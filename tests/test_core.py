@@ -7,6 +7,7 @@ from benford.core import (
     first_digit,
     first_digit_counts,
     mad,
+    mad_verdict
 )
 
 def test_first_digit_simple_number():
@@ -53,3 +54,18 @@ def test_equal_digits_do_not_match_benford():
 def test_empty_counts_raise_error():
     with pytest.raises(ValueError):
         mad(np.zeros(9, dtype=int))
+
+def test_mad_verdict_close():
+    assert mad_verdict(0.004) == "close_conformity"
+
+
+def test_mad_verdict_acceptable():
+    assert mad_verdict(0.01) == "acceptable_conformity"
+
+
+def test_mad_verdict_marginal():
+    assert mad_verdict(0.014) == "marginally_acceptable"
+
+
+def test_mad_verdict_nonconformity():
+    assert mad_verdict(0.05) == "nonconformity"
