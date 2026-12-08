@@ -1,4 +1,12 @@
+import pandas as pd
 from dataclasses import dataclass
+
+def analyze_csv(path, column, **read_csv_kwargs):
+    """Wczytuje CSV i analizuje wskazaną kolumnę (z liczbami)"""
+    df = pd.read_csv(path, **read_csv_kwargs)
+    if column not in df.columns:
+        raise KeyError(f"Brak kolumny '{column}'. Dostępne: {list(df.columns)}")
+    return analyze(df[column].dropna())
 
 from benford.core import (
     benford_expected,

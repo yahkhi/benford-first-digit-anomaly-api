@@ -1,7 +1,8 @@
 import numpy as np
+import pandas as pd
 import pytest
 
-from benford.analysis import analyze
+from benford.analysis import analyze, analyze_csv
 
 
 def test_benford_like_data_conforms():
@@ -22,3 +23,20 @@ def test_uniform_data_is_flagged():
 def test_too_few_numbers_raise_error():
     with pytest.raises(ValueError):
         analyze([1, 2, 3])
+
+
+def test_analyze_csv(tmp_path):
+    rng = np.random.default_rng(42)
+    path = tmp_path / "data.csv"
+    pd.DataFrame({"amount": 10 ** rng.uniform(0, 6, 500)}).to_csv(path, index=False)
+
+    result = analyze_csv(path, "amount")
+    assert result.n == 500
+
+
+def test_analyze_csv_missing_column(tmp_path):
+    path = tmp_path / "data.csv"
+    pd.DataFrame({"a": range(200)}).to_csv(path, index=False)
+
+    with pytest.raises(KeyError):
+        analyze_csv(path, "amount")
