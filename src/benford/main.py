@@ -2,12 +2,14 @@ from dataclasses import asdict
 from typing import Annotated
 
 import pandas as pd
-from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, UploadFile
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from benford.analysis import analyze
 from benford.db import get_db
 from benford.models import Analysis
+from benford.schemas import AnalysisOut
 
 app = FastAPI(title="Benford Anomaly Detection API")
 
@@ -56,3 +58,20 @@ def analyze_file(
     db.commit()
 
     return {"id": record.id, **asdict(result)}
+
+@app.get("/analyses", response_model=list[AnalysisOut])
+def list_analyses(
+    db: Annotated[Session, Depends(get_db)],
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+):
+    query = select(Analysis).order_by(Analysis.id.desc()).limit(limit).offset(offset)
+    return db.scalars(query).all()
+
+
+@app.get("/analyses/{analysis_id}", response_model=AnalysisOut)
+def get_analysis(analysis_id: int, db: Annotated[Session, Depends(get_db)]):
+    record = db.get(Analysis, analysis_id)
+    if record is None:
+        raise HTTPException(status_code=404, detail="Nie znaleziono analizy")
+    return record
