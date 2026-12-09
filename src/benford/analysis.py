@@ -20,7 +20,6 @@ def analyze_csv(path, column, **read_csv_kwargs):
     return analyze(df[column].dropna())
 
 
-
 @dataclass
 class AnalysisResult:
     n: int

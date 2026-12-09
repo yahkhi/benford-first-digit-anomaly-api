@@ -12,6 +12,7 @@ def test_health():
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
 
+
 def _csv_bytes(n=500):
     rng = np.random.default_rng(42)
     return pd.DataFrame({"amount": 10 ** rng.uniform(0, 6, n)}).to_csv(index=False)

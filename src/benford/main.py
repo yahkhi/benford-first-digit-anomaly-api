@@ -50,14 +50,14 @@ def analyze_file(
         mad=float(result.mad),
         verdict=result.verdict,
         counts={
-            str(digit): int(count)
-            for digit, count in enumerate(result.counts, start=1)
+            str(digit): int(count) for digit, count in enumerate(result.counts, start=1)
         },
     )
     db.add(record)
     db.commit()
 
     return {"id": record.id, **asdict(result)}
+
 
 @app.get("/analyses", response_model=list[AnalysisOut])
 def list_analyses(

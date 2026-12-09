@@ -26,6 +26,7 @@ def test_first_digit_small_decimal():
 def test_first_digit_zero():
     assert first_digit(0) is None
 
+
 def test_benford_expected_sums_to_one():
     assert benford_expected().sum() == pytest.approx(1.0)
 
@@ -37,6 +38,7 @@ def test_benford_expected_digit_one():
 def test_first_digit_counts():
     counts = first_digit_counts([1, 12, 2, 0, -3])
     assert counts.tolist() == [2, 1, 1, 0, 0, 0, 0, 0, 0]
+
 
 def test_perfect_benford_has_zero_mad_and_high_p():
     counts = np.round(benford_expected() * 100_000).astype(int)
@@ -55,6 +57,7 @@ def test_equal_digits_do_not_match_benford():
 def test_empty_counts_raise_error():
     with pytest.raises(ValueError):
         mad(np.zeros(9, dtype=int))
+
 
 def test_mad_verdict_close():
     assert mad_verdict(0.004) == "close_conformity"
