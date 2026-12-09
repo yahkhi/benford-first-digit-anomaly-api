@@ -1,12 +1,15 @@
 import pandas as pd
 from dataclasses import dataclass
 
+
 def analyze_csv(path, column, **read_csv_kwargs):
     """Wczytuje CSV i analizuje wskazaną kolumnę (z liczbami)"""
     df = pd.read_csv(path, **read_csv_kwargs)
     if column not in df.columns:
         raise KeyError(f"Brak kolumny '{column}'. Dostępne: {list(df.columns)}")
     return analyze(df[column].dropna())
+
+from benford.config import settings
 
 from benford.core import (
     benford_expected,
@@ -15,8 +18,6 @@ from benford.core import (
     mad,
     mad_verdict,
 )
-
-MIN_OBSERVATIONS = 100
 
 
 @dataclass
@@ -35,8 +36,10 @@ def analyze(values):
     """Bierze listę liczb i zwraca pełny wynik analizy Benforda."""
     counts = first_digit_counts(values)
     n = int(counts.sum())
-    if n < MIN_OBSERVATIONS:
-        raise ValueError(f"Potrzeba co najmniej {MIN_OBSERVATIONS} liczb, jest {n}")
+    if n < settings.min_observations:
+        raise ValueError(
+            f"Potrzeba co najmniej {settings.min_observations} liczb, jest {n}"
+        )
 
     chi2, p_value = chi_square_test(counts)
     mad_value = mad(counts)
