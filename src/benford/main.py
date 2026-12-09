@@ -1,4 +1,5 @@
 from dataclasses import asdict
+from typing import Annotated
 
 import pandas as pd
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -14,10 +15,13 @@ def health():
 
 
 @app.post("/analyze")
-def analyze_file(file: UploadFile = File(...), column: str = Form(...)):
+def analyze_file(
+    file: Annotated[UploadFile, File()],
+    column: Annotated[str, Form()],
+):
     try:
         df = pd.read_csv(file.file)
-    except Exception:
+    except (pd.errors.ParserError, pd.errors.EmptyDataError, UnicodeDecodeError):
         raise HTTPException(status_code=400, detail="Nie udało się wczytać pliku CSV")
 
     if column not in df.columns:

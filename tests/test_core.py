@@ -1,5 +1,5 @@
-import pytest
 import numpy as np
+import pytest
 
 from benford.core import (
     benford_expected,
@@ -7,8 +7,9 @@ from benford.core import (
     first_digit,
     first_digit_counts,
     mad,
-    mad_verdict
+    mad_verdict,
 )
+
 
 def test_first_digit_simple_number():
     assert first_digit(123) == 1

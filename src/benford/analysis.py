@@ -1,5 +1,15 @@
-import pandas as pd
 from dataclasses import dataclass
+
+import pandas as pd
+
+from benford.config import settings
+from benford.core import (
+    benford_expected,
+    chi_square_test,
+    first_digit_counts,
+    mad,
+    mad_verdict,
+)
 
 
 def analyze_csv(path, column, **read_csv_kwargs):
@@ -9,15 +19,6 @@ def analyze_csv(path, column, **read_csv_kwargs):
         raise KeyError(f"Brak kolumny '{column}'. Dostępne: {list(df.columns)}")
     return analyze(df[column].dropna())
 
-from benford.config import settings
-
-from benford.core import (
-    benford_expected,
-    chi_square_test,
-    first_digit_counts,
-    mad,
-    mad_verdict,
-)
 
 
 @dataclass
