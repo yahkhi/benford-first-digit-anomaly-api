@@ -15,9 +15,11 @@ class Analysis(Base):
     )
     filename: Mapped[str | None] = mapped_column(String(255))
     column_name: Mapped[str] = mapped_column(String(255))
-    n: Mapped[int]
-    chi2: Mapped[float]
-    p_value: Mapped[float]
-    mad: Mapped[float]
-    verdict: Mapped[str] = mapped_column(String(50))
-    counts: Mapped[dict] = mapped_column(JSON)
+    n: Mapped[int | None]
+    chi2: Mapped[float | None]
+    p_value: Mapped[float | None]
+    mad: Mapped[float | None]
+    verdict: Mapped[str | None] = mapped_column(String(50))
+    counts: Mapped[dict | None] = mapped_column(JSON)
+    status: Mapped[str] = mapped_column(String(20), server_default="done")
+    error: Mapped[str | None] = mapped_column(String(500))

@@ -10,9 +10,11 @@ class AnalysisOut(BaseModel):
     created_at: datetime
     filename: str | None
     column_name: str
-    n: int
-    chi2: float
-    p_value: float
-    mad: float
-    verdict: str
-    counts: dict[str, int]
+    status: str
+    error: str | None
+    n: int | None
+    chi2: float | None
+    p_value: float | None
+    mad: float | None
+    verdict: str | None
+    counts: dict[str, int] | None

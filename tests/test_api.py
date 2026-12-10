@@ -58,6 +58,7 @@ def test_get_analysis_after_upload(client):
     assert response.status_code == 200
     assert response.json()["n"] == 500
     assert response.json()["filename"] == "data.csv"
+    assert response.json()["status"] == "done"
 
 
 def test_list_analyses_newest_first(client):

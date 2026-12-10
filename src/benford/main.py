@@ -44,6 +44,7 @@ def analyze_file(
     record = Analysis(
         filename=file.filename,
         column_name=column,
+        status="done",
         n=int(result.n),
         chi2=float(result.chi2),
         p_value=float(result.p_value),
