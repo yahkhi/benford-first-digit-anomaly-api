@@ -11,6 +11,11 @@ class Settings(BaseSettings):
     postgres_host: str = "localhost"
     postgres_port: int = 5432
 
+    rabbitmq_user: str = "benford"
+    rabbitmq_password: str = "benford"
+    rabbitmq_host: str = "localhost"
+    rabbitmq_port: int = 5672
+
     min_observations: int = 100
 
     @property
@@ -24,6 +29,13 @@ class Settings(BaseSettings):
             database=self.postgres_db,
         )
         return url.render_as_string(hide_password=False)
+
+    @property
+    def broker_url(self) -> str:
+        return (
+            f"amqp://{self.rabbitmq_user}:{self.rabbitmq_password}"
+            f"@{self.rabbitmq_host}:{self.rabbitmq_port}//"
+        )
 
 
 settings = Settings()
