@@ -18,6 +18,8 @@ class Settings(BaseSettings):
 
     min_observations: int = 100
 
+    upload_dir: str = "data/uploads"
+
     @property
     def database_url(self) -> str:
         url = URL.create(

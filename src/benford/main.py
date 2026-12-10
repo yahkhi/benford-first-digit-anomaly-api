@@ -1,5 +1,7 @@
 from dataclasses import asdict
+from pathlib import Path
 from typing import Annotated
+from uuid import uuid4
 
 import pandas as pd
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, UploadFile
@@ -7,9 +9,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from benford.analysis import analyze
+from benford.config import settings
 from benford.db import get_db
 from benford.models import Analysis
 from benford.schemas import AnalysisOut
+from benford.tasks import run_analysis
 
 app = FastAPI(title="Benford Anomaly Detection API")
 
@@ -41,19 +45,8 @@ def analyze_file(
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
 
-    record = Analysis(
-        filename=file.filename,
-        column_name=column,
-        status="done",
-        n=int(result.n),
-        chi2=float(result.chi2),
-        p_value=float(result.p_value),
-        mad=float(result.mad),
-        verdict=result.verdict,
-        counts={
-            str(digit): int(count) for digit, count in enumerate(result.counts, start=1)
-        },
-    )
+    record = Analysis(filename=file.filename, column_name=column)
+    record.set_result(result)
     db.add(record)
     db.commit()
 
@@ -76,3 +69,22 @@ def get_analysis(analysis_id: int, db: Annotated[Session, Depends(get_db)]):
     if record is None:
         raise HTTPException(status_code=404, detail="Nie znaleziono analizy")
     return record
+
+
+@app.post("/analyze/async", status_code=202)
+def analyze_file_async(
+    file: Annotated[UploadFile, File()],
+    column: Annotated[str, Form()],
+    db: Annotated[Session, Depends(get_db)],
+):
+    upload_dir = Path(settings.upload_dir)
+    upload_dir.mkdir(parents=True, exist_ok=True)
+    path = upload_dir / f"{uuid4().hex}.csv"
+    path.write_bytes(file.file.read())
+
+    record = Analysis(filename=file.filename, column_name=column, status="pending")
+    db.add(record)
+    db.commit()
+
+    run_analysis.delay(record.id, str(path))
+    return {"id": record.id, "status": record.status}

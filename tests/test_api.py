@@ -71,3 +71,27 @@ def test_list_analyses_newest_first(client):
 def test_get_analysis_not_found(client):
     response = client.get("/analyses/999")
     assert response.status_code == 404
+
+
+def test_analyze_async_ok(client):
+    response = client.post(
+        "/analyze/async",
+        files={"file": ("data.csv", _csv_bytes(500), "text/csv")},
+        data={"column": "amount"},
+    )
+    assert response.status_code == 202
+    analysis = client.get(f"/analyses/{response.json()['id']}").json()
+    assert analysis["status"] == "done"
+    assert analysis["n"] == 500
+
+
+def test_analyze_async_too_few_rows(client):
+    response = client.post(
+        "/analyze/async",
+        files={"file": ("data.csv", _csv_bytes(10), "text/csv")},
+        data={"column": "amount"},
+    )
+    assert response.status_code == 202
+    analysis = client.get(f"/analyses/{response.json()['id']}").json()
+    assert analysis["status"] == "failed"
+    assert analysis["error"]
