@@ -8,14 +8,14 @@ from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, UploadFi
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from benford.analysis import analyze
+from benford.analysis import analyze, recommend_test
 from benford.config import settings
 from benford.db import get_db
 from benford.models import Analysis
 from benford.schemas import AnalysisOut
 from benford.tasks import run_analysis
 
-app = FastAPI(title="Benford Anomaly Detection API")
+app = FastAPI(title="Benford First-Digit Test API")
 
 
 @app.get("/health")
@@ -50,25 +50,11 @@ def analyze_file(
     db.add(record)
     db.commit()
 
-    return {"id": record.id, **asdict(result)}
-
-
-@app.get("/analyses", response_model=list[AnalysisOut])
-def list_analyses(
-    db: Annotated[Session, Depends(get_db)],
-    limit: Annotated[int, Query(ge=1, le=100)] = 20,
-    offset: Annotated[int, Query(ge=0)] = 0,
-):
-    query = select(Analysis).order_by(Analysis.id.desc()).limit(limit).offset(offset)
-    return db.scalars(query).all()
-
-
-@app.get("/analyses/{analysis_id}", response_model=AnalysisOut)
-def get_analysis(analysis_id: int, db: Annotated[Session, Depends(get_db)]):
-    record = db.get(Analysis, analysis_id)
-    if record is None:
-        raise HTTPException(status_code=404, detail="Nie znaleziono analizy")
-    return record
+    return {
+        "id": record.id,
+        **asdict(result),
+        "recommended_test": recommend_test(result.n),
+    }
 
 
 @app.post("/analyze/async", status_code=202)
@@ -88,3 +74,21 @@ def analyze_file_async(
 
     run_analysis.delay(record.id, str(path))
     return {"id": record.id, "status": record.status}
+
+
+@app.get("/analyses", response_model=list[AnalysisOut])
+def list_analyses(
+    db: Annotated[Session, Depends(get_db)],
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+):
+    query = select(Analysis).order_by(Analysis.id.desc()).limit(limit).offset(offset)
+    return db.scalars(query).all()
+
+
+@app.get("/analyses/{analysis_id}", response_model=AnalysisOut)
+def get_analysis(analysis_id: int, db: Annotated[Session, Depends(get_db)]):
+    record = db.get(Analysis, analysis_id)
+    if record is None:
+        raise HTTPException(status_code=404, detail="Nie znaleziono analizy")
+    return record

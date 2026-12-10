@@ -16,8 +16,8 @@ class Settings(BaseSettings):
     rabbitmq_host: str = "localhost"
     rabbitmq_port: int = 5672
 
-    min_observations: int = 100
-
+    min_observations: int = 110  # Cerqueti, R., & Lupi, C. (2023). Severe testing of Benford’s law: R. Cerqueti, C. Lupi. Test, 32(2), 677-694
+    mad_min_n: int = 500  # Monte Carlo simulation
     upload_dir: str = "data/uploads"
 
     @property

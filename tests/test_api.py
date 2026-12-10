@@ -59,6 +59,7 @@ def test_get_analysis_after_upload(client):
     assert response.json()["n"] == 500
     assert response.json()["filename"] == "data.csv"
     assert response.json()["status"] == "done"
+    assert response.json()["recommended_test"] == "mad"
 
 
 def test_list_analyses_newest_first(client):
@@ -95,3 +96,10 @@ def test_analyze_async_too_few_rows(client):
     analysis = client.get(f"/analyses/{response.json()['id']}").json()
     assert analysis["status"] == "failed"
     assert analysis["error"]
+
+
+def test_recommended_test_chi2_for_small_sample(client):
+    created = _upload(client, n=120).json()
+    assert created["recommended_test"] == "chi2"
+    detail = client.get(f"/analyses/{created['id']}").json()
+    assert detail["recommended_test"] == "chi2"

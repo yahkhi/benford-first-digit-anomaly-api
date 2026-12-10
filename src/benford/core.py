@@ -45,7 +45,7 @@ def mad(counts):
 
 
 def mad_verdict(value):
-    """Progi zgodności z rozkładem Benfordem według Nigriniego (źródło: Nigrini, M. J. (2012). Benford's Law: Applications for forensic accounting, auditing, and fraud detection. John Wiley & Sons)"""
+    """Progi zgodności z rozkładem Benfordem według Nigriniego"""  # Nigrini, M. J. (2012). Benford's Law: Applications for forensic accounting, auditing, and fraud detection. John Wiley & Sons)
     if value <= 0.006:
         return "close_conformity"
     if value <= 0.012:

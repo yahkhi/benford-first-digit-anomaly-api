@@ -54,3 +54,7 @@ def analyze(values):
         mad=mad_value,
         verdict=mad_verdict(mad_value),
     )
+
+
+def recommend_test(n: int) -> str:
+    return "chi2" if n < settings.mad_min_n else "mad"

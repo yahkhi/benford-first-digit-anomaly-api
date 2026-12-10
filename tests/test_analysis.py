@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from benford.analysis import analyze, analyze_csv
+from benford.analysis import analyze, analyze_csv, recommend_test
 
 
 def test_benford_like_data_conforms():
@@ -40,3 +40,13 @@ def test_analyze_csv_missing_column(tmp_path):
 
     with pytest.raises(KeyError):
         analyze_csv(path, "amount")
+
+
+def test_recommend_test_uses_chi2_for_small_samples():
+    assert recommend_test(110) == "chi2"
+    assert recommend_test(499) == "chi2"
+
+
+def test_recommend_test_uses_mad_for_larger_samples():
+    assert recommend_test(500) == "mad"
+    assert recommend_test(5000) == "mad"

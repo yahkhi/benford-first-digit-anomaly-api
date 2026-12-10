@@ -1,6 +1,8 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, computed_field
+
+from benford.analysis import recommend_test
 
 
 class AnalysisOut(BaseModel):
@@ -18,3 +20,10 @@ class AnalysisOut(BaseModel):
     mad: float | None
     verdict: str | None
     counts: dict[str, int] | None
+
+    @computed_field
+    @property
+    def recommended_test(self) -> str | None:
+        if self.n is None:
+            return None
+        return recommend_test(self.n)
