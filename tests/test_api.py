@@ -1,48 +1,72 @@
 import numpy as np
 import pandas as pd
-from fastapi.testclient import TestClient
-
-from benford.main import app
-
-client = TestClient(app)
 
 
-def test_health():
+def _csv_bytes(n):
+    rng = np.random.default_rng(0)
+    values = 10 ** rng.uniform(0, 5, n)
+    return pd.DataFrame({"amount": values}).to_csv(index=False).encode()
+
+
+def _upload(client, n=500):
+    return client.post(
+        "/analyze",
+        files={"file": ("data.csv", _csv_bytes(n), "text/csv")},
+        data={"column": "amount"},
+    )
+
+
+def test_health(client):
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
 
 
-def _csv_bytes(n=500):
-    rng = np.random.default_rng(42)
-    return pd.DataFrame({"amount": 10 ** rng.uniform(0, 6, n)}).to_csv(index=False)
-
-
-def test_analyze_ok():
-    response = client.post(
-        "/analyze",
-        files={"file": ("data.csv", _csv_bytes(), "text/csv")},
-        data={"column": "amount"},
-    )
+def test_analyze_ok(client):
+    response = _upload(client)
     assert response.status_code == 200
     body = response.json()
+    assert "id" in body
     assert body["n"] == 500
     assert "verdict" in body
 
 
-def test_analyze_missing_column():
+def test_analyze_missing_column(client):
     response = client.post(
         "/analyze",
-        files={"file": ("data.csv", _csv_bytes(), "text/csv")},
-        data={"column": "nope"},
+        files={"file": ("data.csv", _csv_bytes(500), "text/csv")},
+        data={"column": "nie_ma_takiej"},
     )
+    assert response.status_code == 400
+    assert "Brak kolumny" in response.json()["detail"]
+
+
+def test_analyze_too_few_rows(client):
+    response = _upload(client, n=10)
     assert response.status_code == 400
 
 
-def test_analyze_too_few_rows():
-    response = client.post(
-        "/analyze",
-        files={"file": ("data.csv", _csv_bytes(10), "text/csv")},
-        data={"column": "amount"},
-    )
-    assert response.status_code == 400
+def test_list_analyses_empty(client):
+    response = client.get("/analyses")
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+def test_get_analysis_after_upload(client):
+    created = _upload(client).json()
+    response = client.get(f"/analyses/{created['id']}")
+    assert response.status_code == 200
+    assert response.json()["n"] == 500
+    assert response.json()["filename"] == "data.csv"
+
+
+def test_list_analyses_newest_first(client):
+    first = _upload(client).json()["id"]
+    second = _upload(client).json()["id"]
+    ids = [item["id"] for item in client.get("/analyses").json()]
+    assert ids == [second, first]
+
+
+def test_get_analysis_not_found(client):
+    response = client.get("/analyses/999")
+    assert response.status_code == 404
