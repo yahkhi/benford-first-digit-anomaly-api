@@ -1,17 +1,29 @@
+x-app-environment: &app-environment
+  POSTGRES_USER: ${POSTGRES_USER}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+  POSTGRES_DB: ${POSTGRES_DB}
+  POSTGRES_HOST: db
+  POSTGRES_PORT: "5432"
+  RABBITMQ_USER: ${RABBITMQ_USER}
+  RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+  RABBITMQ_HOST: rabbitmq
+  RABBITMQ_PORT: "5672"
+  UPLOAD_DIR: /data/uploads
+
 services:
   api:
     build: .
     container_name: benford-api
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_HOST: db
-      POSTGRES_PORT: "5432"
+      <<: *app-environment
+    volumes:
+      - uploads:/data/uploads
     ports:
       - "8000:8000"
     depends_on:
       db:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
 
   db:
@@ -30,6 +42,7 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
   rabbitmq:
     image: rabbitmq:3-management
     container_name: benford-rabbitmq
@@ -44,5 +57,21 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+
+  worker:
+    build: .
+    container_name: benford-worker
+    command: ["celery", "-A", "benford.celery_app", "worker", "--loglevel=info"]
+    environment:
+      <<: *app-environment
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
 volumes:
   pgdata:
+  uploads:
