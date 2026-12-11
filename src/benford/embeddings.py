@@ -7,7 +7,10 @@ from benford.config import settings
 
 @lru_cache
 def _model() -> TextEmbedding:
-    return TextEmbedding(model_name=settings.embedding_model)
+    return TextEmbedding(
+        model_name=settings.embedding_model,
+        cache_dir=settings.embedding_cache_dir,
+    )
 
 
 def embed_texts(texts: list[str]) -> list[list[float]]:

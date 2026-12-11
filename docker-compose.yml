@@ -16,6 +16,8 @@ services:
     container_name: benford-api
     environment:
       <<: *app-environment
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
     volumes:
       - uploads:/data/uploads
     ports:
