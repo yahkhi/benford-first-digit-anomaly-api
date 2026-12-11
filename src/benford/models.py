@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import JSON, DateTime, String, Text, func
+from sqlalchemy import JSON, DateTime, ForeignKey, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from benford.analysis import AnalysisResult
@@ -39,8 +39,6 @@ class Analysis(Base):
 
 
 class KnowledgeChunk(Base):
-    """A note from the knowledge base, stored with its embedding."""
-
     __tablename__ = "knowledge_chunks"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -50,3 +48,17 @@ class KnowledgeChunk(Base):
     embedding: Mapped[list[float]] = mapped_column(
         Vector(settings.embedding_dim).with_variant(JSON(), "sqlite")
     )
+
+
+class AnalysisExplanation(Base):
+    __tablename__ = "analysis_explanations"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    analysis_id: Mapped[int] = mapped_column(
+        ForeignKey("analyses.id", ondelete="CASCADE"), unique=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    model: Mapped[str] = mapped_column(String(100))
+    content: Mapped[dict] = mapped_column(JSON)
