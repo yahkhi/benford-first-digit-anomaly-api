@@ -14,14 +14,16 @@ class Explanation(BaseModel):
     caveats: list[str] = Field(
         description="Limitations the reader should keep in mind."
     )
-    sources: list[str] = Field(description="File names of the notes that were used.")
+    sources: list[str] = Field(
+        description="Full APA references of the publications cited, copied from the notes."
+    )
 
 
 def generate_explanation(prompt: str) -> Explanation:
-
     llm = ChatGoogleGenerativeAI(
         model=settings.llm_model,
         api_key=settings.google_api_key.get_secret_value(),
+        thinking_level="low",
     )
     return llm.with_structured_output(Explanation).invoke(prompt)
 
