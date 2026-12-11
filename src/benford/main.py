@@ -11,6 +11,8 @@ from sqlalchemy.orm import Session
 from benford.analysis import analyze, recommend_test
 from benford.config import settings
 from benford.db import get_db
+from benford.explain import Explanation, ExplanationUnavailableError
+from benford.explanations import get_or_create_explanation
 from benford.models import Analysis
 from benford.schemas import AnalysisOut
 from benford.tasks import run_analysis
@@ -92,3 +94,16 @@ def get_analysis(analysis_id: int, db: Annotated[Session, Depends(get_db)]):
     if record is None:
         raise HTTPException(status_code=404, detail="Analysis not found")
     return record
+
+
+@app.get("/analyses/{analysis_id}/explain", response_model=Explanation)
+def explain_analysis(analysis_id: int, db: Annotated[Session, Depends(get_db)]):
+    record = db.get(Analysis, analysis_id)
+    if record is None:
+        raise HTTPException(status_code=404, detail="Analysis not found")
+    try:
+        return get_or_create_explanation(db, record)
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error))
+    except ExplanationUnavailableError as error:
+        raise HTTPException(status_code=503, detail=str(error))

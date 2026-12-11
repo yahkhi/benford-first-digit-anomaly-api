@@ -19,13 +19,24 @@ class Explanation(BaseModel):
     )
 
 
+class ExplanationUnavailableError(Exception):
+    """The LLM could not answer."""
+
+
 def generate_explanation(prompt: str) -> Explanation:
+    if not settings.llm_model or not settings.google_api_key.get_secret_value():
+        raise ExplanationUnavailableError("The LLM is not configured")
     llm = ChatGoogleGenerativeAI(
         model=settings.llm_model,
         api_key=settings.google_api_key.get_secret_value(),
         thinking_level="low",
     )
-    return llm.with_structured_output(Explanation).invoke(prompt)
+    try:
+        return llm.with_structured_output(Explanation).invoke(prompt)
+    except Exception as error:
+        raise ExplanationUnavailableError(
+            "The LLM request failed, try again later"
+        ) from error
 
 
 def explain(

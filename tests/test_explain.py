@@ -1,4 +1,12 @@
-from benford.explain import Explanation, explain
+import pytest
+
+from benford.config import settings
+from benford.explain import (
+    Explanation,
+    ExplanationUnavailableError,
+    explain,
+    generate_explanation,
+)
 from benford.models import KnowledgeChunk
 
 RESULT = {"n": 1200, "p_value": 0.003}
@@ -27,3 +35,9 @@ def test_explain_passes_prompt_to_generator():
     assert explanation.sources[0].startswith("Cerqueti")
     assert "RESULT:" in captured["prompt"]
     assert "Note text 4" in captured["prompt"]
+
+
+def test_generate_explanation_requires_configuration(monkeypatch):
+    monkeypatch.setattr(settings, "llm_model", "")
+    with pytest.raises(ExplanationUnavailableError, match="not configured"):
+        generate_explanation("prompt")

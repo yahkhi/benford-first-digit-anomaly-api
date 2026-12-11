@@ -1,6 +1,8 @@
 import numpy as np
 import pandas as pd
 
+from benford.explain import Explanation, ExplanationUnavailableError
+
 
 def _csv_bytes(n):
     rng = np.random.default_rng(0)
@@ -107,3 +109,31 @@ def test_recommended_test_chi2_for_small_sample(client):
     assert created["recommended_test"] == "chi2"
     detail = client.get(f"/analyses/{created['id']}").json()
     assert detail["recommended_test"] == "chi2"
+
+
+def test_explain_unknown_analysis_returns_404(client):
+    assert client.get("/analyses/99999/explain").status_code == 404
+
+
+def test_explain_returns_explanation(client, monkeypatch):
+    analysis_id = _upload(client).json()["id"]
+    monkeypatch.setattr(
+        "benford.main.get_or_create_explanation",
+        lambda db, record: Explanation(
+            summary="s", key_points=["k"], caveats=["c"], sources=[]
+        ),
+    )
+    response = client.get(f"/analyses/{analysis_id}/explain")
+    assert response.status_code == 200
+    assert response.json()["summary"] == "s"
+
+
+def test_explain_returns_503_when_llm_unavailable(client, monkeypatch):
+    analysis_id = _upload(client).json()["id"]
+
+    def broken(db, record):
+        raise ExplanationUnavailableError("The LLM is not configured")
+
+    monkeypatch.setattr("benford.main.get_or_create_explanation", broken)
+    response = client.get(f"/analyses/{analysis_id}/explain")
+    assert response.status_code == 503
