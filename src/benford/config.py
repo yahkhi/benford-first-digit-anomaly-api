@@ -19,8 +19,11 @@ class Settings(BaseSettings):
     min_observations: int = 110  # Cerqueti, R., & Lupi, C. (2023). Severe testing of Benford’s law: R. Cerqueti, C. Lupi. Test, 32(2), 677-694
     mad_min_n: int = 1000  # Monte Carlo simulation
     chi2_alpha: float = 0.05  # konwencja
-    mad_nonconformity: float = 0.015  # konwencja opisana w
+    mad_nonconformity: float = 0.015  # konwencja opisana w Nigrini, M. J. (2012). Benford's Law: Applications for forensic accounting, auditing, and fraud detection. John Wiley & Sons)
     upload_dir: str = "data/uploads"
+
+    embedding_model: str = "BAAI/bge-small-en-v1.5"
+    embedding_dim: int = 384  # match the model above
 
     @property
     def database_url(self) -> str:

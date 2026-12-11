@@ -1,9 +1,11 @@
 from datetime import datetime
 
-from sqlalchemy import JSON, DateTime, String, func
+from pgvector.sqlalchemy import Vector
+from sqlalchemy import JSON, DateTime, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from benford.analysis import AnalysisResult
+from benford.config import settings
 from benford.db import Base
 
 
@@ -34,3 +36,17 @@ class Analysis(Base):
         }
         self.status = "done"
         self.error = None
+
+
+class KnowledgeChunk(Base):
+    """A note from the knowledge base, stored with its embedding."""
+
+    __tablename__ = "knowledge_chunks"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    source: Mapped[str] = mapped_column(String(100), unique=True)  # file name
+    title: Mapped[str] = mapped_column(String(200))
+    content: Mapped[str] = mapped_column(Text)
+    embedding: Mapped[list[float]] = mapped_column(
+        Vector(settings.embedding_dim).with_variant(JSON(), "sqlite")
+    )
