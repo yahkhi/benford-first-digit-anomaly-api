@@ -8,7 +8,7 @@ def _csv_bytes(n):
     return pd.DataFrame({"amount": values}).to_csv(index=False).encode()
 
 
-def _upload(client, n=500):
+def _upload(client, n=1000):
     return client.post(
         "/analyze",
         files={"file": ("data.csv", _csv_bytes(n), "text/csv")},
@@ -27,18 +27,19 @@ def test_analyze_ok(client):
     assert response.status_code == 200
     body = response.json()
     assert "id" in body
-    assert body["n"] == 500
-    assert "verdict" in body
+    assert body["n"] == 1000
+    assert body["verdict_chi2"] in ("conformity", "nonconformity")
+    assert body["verdict_mad"] in ("conformity", "nonconformity")
 
 
 def test_analyze_missing_column(client):
     response = client.post(
         "/analyze",
         files={"file": ("data.csv", _csv_bytes(500), "text/csv")},
-        data={"column": "nie_ma_takiej"},
+        data={"column": "no_such_column"},
     )
     assert response.status_code == 400
-    assert "Brak kolumny" in response.json()["detail"]
+    assert "not found" in response.json()["detail"]
 
 
 def test_analyze_too_few_rows(client):
@@ -56,10 +57,13 @@ def test_get_analysis_after_upload(client):
     created = _upload(client).json()
     response = client.get(f"/analyses/{created['id']}")
     assert response.status_code == 200
-    assert response.json()["n"] == 500
-    assert response.json()["filename"] == "data.csv"
-    assert response.json()["status"] == "done"
-    assert response.json()["recommended_test"] == "mad"
+    body = response.json()
+    assert body["n"] == 1000
+    assert body["filename"] == "data.csv"
+    assert body["status"] == "done"
+    assert body["recommended_test"] == "mad"
+    assert body["verdict_chi2"] in ("conformity", "nonconformity")
+    assert body["verdict_mad"] in ("conformity", "nonconformity")
 
 
 def test_list_analyses_newest_first(client):

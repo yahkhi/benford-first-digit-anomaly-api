@@ -17,7 +17,9 @@ class Settings(BaseSettings):
     rabbitmq_port: int = 5672
 
     min_observations: int = 110  # Cerqueti, R., & Lupi, C. (2023). Severe testing of Benford’s law: R. Cerqueti, C. Lupi. Test, 32(2), 677-694
-    mad_min_n: int = 500  # Monte Carlo simulation
+    mad_min_n: int = 1000  # Monte Carlo simulation
+    chi2_alpha: float = 0.05  # konwencja
+    mad_nonconformity: float = 0.015  # konwencja opisana w
     upload_dir: str = "data/uploads"
 
     @property

@@ -5,7 +5,7 @@ digits = np.arange(1, 10)
 
 
 def benford_expected():
-    """Oczekiwane częstości pierwszych cyfr 1-9 według prawa Benforda"""
+    """Expected first-digit frequencies (1-9) under Benford's law."""
     return np.log10(1 + 1 / digits)
 
 
@@ -17,7 +17,7 @@ def first_digit(value):
 
 
 def first_digit_counts(values):
-    """Zlicza pierwsze cyfry 1-9. Zwraca listę 9 liczb"""
+    """Count first digits 1-9. Returns an array of 9 counts."""
     counts = np.zeros(9, dtype=int)
     for v in values:
         d = first_digit(v)
@@ -27,29 +27,18 @@ def first_digit_counts(values):
 
 
 def chi_square_test(counts):
-    """Test chi² zgodności z Benfordem. Zwraca statystykę, p_value"""
+    """Chi-square goodness-of-fit test against Benford. Returns (statistic, p_value)."""
     total = counts.sum()
     if total == 0:
-        raise ValueError("Brak danych do przetestowania")
+        raise ValueError("No data to test")
     result = chisquare(counts, benford_expected() * total)
     return float(result.statistic), float(result.pvalue)
 
 
 def mad(counts):
-    """Średnie odchylenie bezwzględne od rozkładu Benforda"""
+    """Mean absolute deviation (MAD) from the Benford distribution."""
     total = counts.sum()
     if total == 0:
-        raise ValueError("Brak danych do przetestowania")
+        raise ValueError("No data to test")
     observed = counts / total
     return float(np.mean(np.abs(observed - benford_expected())))
-
-
-def mad_verdict(value):
-    """Progi zgodności z rozkładem Benfordem według Nigriniego"""  # Nigrini, M. J. (2012). Benford's Law: Applications for forensic accounting, auditing, and fraud detection. John Wiley & Sons)
-    if value <= 0.006:
-        return "close_conformity"
-    if value <= 0.012:
-        return "acceptable_conformity"
-    if value <= 0.015:
-        return "marginally_acceptable"
-    return "nonconformity"

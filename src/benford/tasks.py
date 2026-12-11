@@ -17,7 +17,7 @@ def run_analysis(analysis_id: int, path: str) -> None:
         try:
             df = pd.read_csv(path)
             if record.column_name not in df.columns:
-                raise ValueError(f"Brak kolumny '{record.column_name}'")
+                raise ValueError(f"Column '{record.column_name}' not found")
             result = analyze(df[record.column_name].dropna())
             record.set_result(result)
         except (

@@ -8,15 +8,14 @@ from benford.core import (
     chi_square_test,
     first_digit_counts,
     mad,
-    mad_verdict,
 )
 
 
 def analyze_csv(path, column, **read_csv_kwargs):
-    """Wczytuje CSV i analizuje wskazaną kolumnę (z liczbami)"""
+    """Read a CSV file and analyze the given numeric column."""
     df = pd.read_csv(path, **read_csv_kwargs)
     if column not in df.columns:
-        raise KeyError(f"Brak kolumny '{column}'. Dostępne: {list(df.columns)}")
+        raise KeyError(f"Column '{column}' not found. Available: {list(df.columns)}")
     return analyze(df[column].dropna())
 
 
@@ -29,16 +28,29 @@ class AnalysisResult:
     chi2: float
     p_value: float
     mad: float
-    verdict: str
+    verdict_chi2: str
+    verdict_mad: str
+
+
+def verdict_from_chi2(p_value: float) -> str:
+    return "nonconformity" if p_value < settings.chi2_alpha else "conformity"
+
+
+def verdict_from_mad(mad_value: float) -> str:
+    return "nonconformity" if mad_value > settings.mad_nonconformity else "conformity"
+
+
+def recommend_test(n: int) -> str:
+    return "chi2" if n < settings.mad_min_n else "mad"
 
 
 def analyze(values):
-    """Bierze listę liczb i zwraca pełny wynik analizy Benforda."""
+    """Run the first-digit Benford analysis and return an AnalysisResult."""
     counts = first_digit_counts(values)
     n = int(counts.sum())
     if n < settings.min_observations:
         raise ValueError(
-            f"Potrzeba co najmniej {settings.min_observations} liczb, jest {n}"
+            f"At least {settings.min_observations} numbers are required, got {n}"
         )
 
     chi2, p_value = chi_square_test(counts)
@@ -52,9 +64,6 @@ def analyze(values):
         chi2=chi2,
         p_value=p_value,
         mad=mad_value,
-        verdict=mad_verdict(mad_value),
+        verdict_chi2=verdict_from_chi2(p_value),
+        verdict_mad=verdict_from_mad(mad_value),
     )
-
-
-def recommend_test(n: int) -> str:
-    return "chi2" if n < settings.mad_min_n else "mad"

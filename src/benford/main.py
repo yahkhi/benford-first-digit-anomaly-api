@@ -32,12 +32,12 @@ def analyze_file(
     try:
         df = pd.read_csv(file.file)
     except (pd.errors.ParserError, pd.errors.EmptyDataError, UnicodeDecodeError):
-        raise HTTPException(status_code=400, detail="Nie udało się wczytać pliku CSV")
+        raise HTTPException(status_code=400, detail="Could not read the CSV file")
 
     if column not in df.columns:
         raise HTTPException(
             status_code=400,
-            detail=f"Brak kolumny '{column}'. Dostępne: {list(df.columns)}",
+            detail=f"Column '{column}' not found. Available: {list(df.columns)}",
         )
 
     try:
@@ -90,5 +90,5 @@ def list_analyses(
 def get_analysis(analysis_id: int, db: Annotated[Session, Depends(get_db)]):
     record = db.get(Analysis, analysis_id)
     if record is None:
-        raise HTTPException(status_code=404, detail="Nie znaleziono analizy")
+        raise HTTPException(status_code=404, detail="Analysis not found")
     return record
