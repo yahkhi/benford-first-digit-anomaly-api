@@ -1,3 +1,4 @@
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
 
@@ -25,6 +26,9 @@ class Settings(BaseSettings):
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     embedding_dim: int = 384  # 384 match the model above
     rag_top_k: int = 4
+
+    llm_model: str = ""
+    google_api_key: SecretStr = SecretStr("")
 
     @property
     def database_url(self) -> str:
