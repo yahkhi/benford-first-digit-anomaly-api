@@ -21,6 +21,12 @@ Rules:
   cited, copied exactly from the reference lists in the notes. Do not list file
   names. If you cited nothing, return an empty list.
 - Include page numbers when the notes give them.
+- Whenever you mention a threshold (for example p < 0.05 or MAD > 0.015), say
+  where it comes from according to the notes, with the citation. If the notes
+  give no source for it, say that it is a setting of this API. Never present a
+  threshold as proof of anything.
+- Do not say that a method or threshold is used by auditors, practitioners or
+  "in practice" unless a note says so explicitly.
 - Write the answer in English.
 """
 

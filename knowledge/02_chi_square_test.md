@@ -10,6 +10,8 @@ Power depends on the kind of deviation. When all digits depart gradually from Be
 
 Minimum sample: Cerqueti and Lupi (2023, p. 688) set the minimum for the first digit at 110 observations, so that every digit has an expected count of at least 5. This API uses the same minimum.
 
+The 5% level is a conventional significance level (Cowles & Davis, 1982).In the Benford literature it is the standard reference point: Hassler and Hosseinkouchack (2019, p. 1766, Table 1) report the size of tests of Benford's law at the nominal 5% level, and Fewster (2009, p. 31) counts a chi-squared test as failed when its p-value is 0.05 or less. The choice is a convention rather than a result: Berkson (1938, p. 530) already called P = 0.05 an arbitrary limit. In this API alpha = 0.05 is a setting (`chi2_alpha`), not a result derived from data.
+
 ## References
 
 Berkson, J. (1938). Some difficulties of interpretation encountered in the application of the chi-square test. Journal of the American Statistical Association, 33(203), 526-536. https://doi.org/10.1080/01621459.1938.10502329
@@ -17,3 +19,7 @@ Berkson, J. (1938). Some difficulties of interpretation encountered in the appli
 Cerqueti, R., & Lupi, C. (2023). Severe testing of Benford's law. TEST, 32, 677-694. https://doi.org/10.1007/s11749-023-00848-z
 
 Hassler, U., & Hosseinkouchack, M. (2019). Testing the Newcomb-Benford law: Experimental evidence. Applied Economics Letters, 26(21), 1762-1769. https://doi.org/10.1080/13504851.2019.1597248
+
+Cowles, M., & Davis, C. (1982). On the origins of the .05 level of statistical significance. American Psychologist, 37(5), 553-558. https://doi.org/10.1037/0003-066X.37.5.553
+
+Fewster, R. M. (2009). A simple explanation of Benford's law. The American Statistician, 63(1), 26-32. https://doi.org/10.1198/tast.2009.0005
