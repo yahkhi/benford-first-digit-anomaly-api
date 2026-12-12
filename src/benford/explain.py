@@ -19,7 +19,7 @@ class Explanation(BaseModel):
         "No warnings about interpretation here."
     )
     limitations: list[str] = Field(
-        description="Up to 3 points: limits of the thresholds and of the interpretation, "
+        description="Up to 3 points, each stating one idea: limits of the thresholds and of the interpretation, "
         "such as a deviation being a signal, not proof. "
         "Skip a point if it repeats summary or key_points."
     )
