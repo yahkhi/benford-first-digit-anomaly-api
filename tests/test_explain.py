@@ -41,3 +41,10 @@ def test_generate_explanation_requires_configuration(monkeypatch):
     monkeypatch.setattr(settings, "llm_model", "")
     with pytest.raises(ExplanationUnavailableError, match="not configured"):
         generate_explanation("prompt")
+
+
+def test_generate_explanation_can_be_disabled(monkeypatch):
+    monkeypatch.setattr(settings, "llm_enabled", False)
+
+    with pytest.raises(ExplanationUnavailableError, match="disabled"):
+        generate_explanation("prompt")

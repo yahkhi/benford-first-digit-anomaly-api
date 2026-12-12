@@ -34,6 +34,8 @@ class ExplanationUnavailableError(Exception):
 
 
 def generate_explanation(prompt: str) -> Explanation:
+    if not settings.llm_enabled:
+        raise ExplanationUnavailableError("The LLM is disabled")
     if not settings.llm_model or not settings.google_api_key.get_secret_value():
         raise ExplanationUnavailableError("The LLM is not configured")
     llm = ChatGoogleGenerativeAI(

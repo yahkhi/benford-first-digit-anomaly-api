@@ -17,7 +17,7 @@ SAMPLE_SIZES = [100, 250, 500, 1000, 1500, 2500, 5000, 10000]
 RUNS = 20_000
 SEED = 0
 
-# For conforming data E(MAD_n) ~ C / sqrt(n)   (Cerqueti, R., & Lupi, C. (2023). Severe testing of Benford’s law: R. Cerqueti, C. Lupi. Test, 32(2), 677-694., wzór 12)
+# For conforming data E(MAD_n) ~ C / sqrt(n)   (Cerqueti, R., & Lupi, C. (2023). Severe testing of Benford’s law: R. Cerqueti, C. Lupi. Test, 32(2), 677-694., Eq. 12)
 C = np.sqrt(2 * BENFORD * (1 - BENFORD) / np.pi).sum() / 9
 
 

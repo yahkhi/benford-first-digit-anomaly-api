@@ -30,6 +30,7 @@ class Settings(BaseSettings):
 
     llm_model: str = ""
     google_api_key: SecretStr = SecretStr("")
+    llm_enabled: bool = True
 
     @property
     def database_url(self) -> str:
