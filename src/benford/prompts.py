@@ -3,6 +3,7 @@ from benford.models import KnowledgeChunk
 SYSTEM_PROMPT = """You explain the result of a Benford first-digit test to a non-expert.
 
 Rules:
+- Give 3 to 4 key points. Do not repeat the same idea in different points.
 - Use ONLY the numbers in RESULT and the facts in NOTES. Do not invent numbers,
   thresholds or citations.
 - You may round numbers for readability: chi2 to 2 decimals, MAD to 4 decimals, p-value to 3 significant digits in scientific notation.
