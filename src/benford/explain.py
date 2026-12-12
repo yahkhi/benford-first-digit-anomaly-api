@@ -10,8 +10,8 @@ from benford.prompts import build_prompt
 
 class Explanation(BaseModel):
     summary: str = Field(
-        description="Two or three sentences: what the result shows and which test to read first. "
-        "Do not repeat details that belong in key_points or limitations."
+        description="Two or three sentences: what the result shows, which test to read first "
+        "and why. Do not repeat details that belong in key_points or limitations."
     )
     key_points: list[str] = Field(
         description="3 to 4 points about the result only: what the numbers and verdicts show, "
@@ -19,9 +19,9 @@ class Explanation(BaseModel):
         "No warnings about interpretation here."
     )
     limitations: list[str] = Field(
-        description="2 to 3 points: limits of the thresholds and of the interpretation, "
+        description="Up to 3 points: limits of the thresholds and of the interpretation, "
         "such as a deviation being a signal, not proof. "
-        "Do not repeat what is already in summary or key_points."
+        "Skip a point if it repeats summary or key_points."
     )
     sources: list[str] = Field(
         description="Full APA references copied from the notes' reference lists, "

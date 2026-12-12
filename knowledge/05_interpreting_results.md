@@ -1,6 +1,6 @@
 # How to interpret a result and its limits
 
-The idea behind Benford analysis is that, provided some minimal conditions are met, genuine data should obey Benford's law, so nonconformity may indicate data problems (Cerqueti & Lupi, 2023, p. 678). Nonconformity is a signal, not proof. Deviations can have other causes than manipulation, and the hypothesis that data follow Benford's law and the hypothesis that they were not manipulated need not coincide (Diekmann & Jann, 2010, p. 398, as cited in Hassler & Hosseinkouchack, 2019, p. 1768). Whether the data type should follow Benford's law at all is therefore the first question (Hassler & Hosseinkouchack, 2019, pp. 1763-1764).
+The idea behind Benford analysis is that, provided some minimal conditions are met, genuine data should obey Benford's law, so nonconformity may indicate data problems (Cerqueti & Lupi, 2023, p. 678). Nonconformity is a signal, not proof. Data can deviate from Benford's law for reasons other than manipulation, and the hypothesis that data follow Benford's law and the hypothesis that they were not manipulated need not coincide (Diekmann & Jann, 2010, p. 398, as cited in Hassler & Hosseinkouchack, 2019, p. 1768).
 
 Rejections in large samples can reflect deviations that are real but practically unimportant (Cerqueti & Lupi, 2023, pp. 691-692).
 
