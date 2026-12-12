@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     embedding_dim: int = 384  # 384 match the model above
     embedding_cache_dir: str | None = None
-    rag_top_k: int = 4
+    rag_top_k: int = 5
 
     llm_model: str = ""
     google_api_key: SecretStr = SecretStr("")

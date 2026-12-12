@@ -16,7 +16,8 @@ def build_query(
         f"Benford first-digit test with {n} observations.",
         f"Chi-square verdict: {verdict_chi2}. MAD verdict: {verdict_mad}.",
         f"Recommended test: {recommended_test}.",
-        "How to interpret this result, and what are the caveats?",
+        "How to interpret this result, and what are the limitations?",
+        "Where do the chi-square significance level and the MAD nonconformity threshold come from?",
     ]
     if verdict_chi2 != verdict_mad:
         parts.append("The chi-square test and the MAD test disagree.")

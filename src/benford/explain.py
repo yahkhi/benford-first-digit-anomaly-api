@@ -11,7 +11,7 @@ from benford.prompts import build_prompt
 class Explanation(BaseModel):
     summary: str = Field(description="Two or three sentences with the main conclusion.")
     key_points: list[str] = Field(description="Short points explaining the result.")
-    caveats: list[str] = Field(
+    limitations: list[str] = Field(
         description="Limitations the reader should keep in mind."
     )
     sources: list[str] = Field(

@@ -40,7 +40,7 @@ def test_generates_once_then_uses_cache_and_drops_invented_sources():
         return Explanation(
             summary="s",
             key_points=["k"],
-            caveats=["c"],
+            limitations=["c"],
             sources=[REFERENCE, "Invented, B. (2021). Not in notes."],
         )
 

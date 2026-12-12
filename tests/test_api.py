@@ -120,7 +120,7 @@ def test_explain_returns_explanation(client, monkeypatch):
     monkeypatch.setattr(
         "benford.main.get_or_create_explanation",
         lambda db, record: Explanation(
-            summary="s", key_points=["k"], caveats=["c"], sources=[]
+            summary="s", key_points=["k"], limitations=["c"], sources=[]
         ),
     )
     response = client.get(f"/analyses/{analysis_id}/explain")

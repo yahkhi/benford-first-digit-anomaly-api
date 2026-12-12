@@ -25,7 +25,7 @@ def test_explain_passes_prompt_to_generator():
         return Explanation(
             summary="s",
             key_points=["k"],
-            caveats=["c"],
+            limitations=["c"],
             sources=[
                 "Cerqueti, R., & Lupi, C. (2023). Severe testing of Benford's law."
             ],

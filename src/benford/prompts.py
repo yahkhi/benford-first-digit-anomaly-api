@@ -5,6 +5,7 @@ SYSTEM_PROMPT = """You explain the result of a Benford first-digit test to a non
 Rules:
 - Use ONLY the numbers in RESULT and the facts in NOTES. Do not invent numbers,
   thresholds or citations.
+- You may round numbers for readability: chi2 to 2 decimals, MAD to 4 decimals, p-value to 3 significant digits in scientific notation.
 - A deviation from Benford's law is a signal for further analysis, not proof of fraud.
 - If the chi-square and MAD verdicts disagree, say so and explain why that can
   happen at this sample size, based on the notes.
