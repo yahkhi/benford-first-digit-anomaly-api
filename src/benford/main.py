@@ -20,12 +20,14 @@ from benford.tasks import run_analysis
 app = FastAPI(title="Benford First-Digit Test API")
 
 
-@app.get("/health")
+@app.get("/health", tags=["System"], summary="Check that the API is running")
 def health():
     return {"status": "ok"}
 
 
-@app.post("/analyze")
+@app.post(
+    "/analyze", tags=["Analysis"], summary="Upload a CSV file and run the analysis"
+)
 def analyze_file(
     file: Annotated[UploadFile, File()],
     column: Annotated[str, Form()],
@@ -59,7 +61,12 @@ def analyze_file(
     }
 
 
-@app.post("/analyze/async", status_code=202)
+@app.post(
+    "/analyze/async",
+    status_code=202,
+    tags=["Analysis"],
+    summary="Upload a CSV file and queue the analysis",
+)
 def analyze_file_async(
     file: Annotated[UploadFile, File()],
     column: Annotated[str, Form()],
@@ -78,7 +85,12 @@ def analyze_file_async(
     return {"id": record.id, "status": record.status}
 
 
-@app.get("/analyses", response_model=list[AnalysisOut])
+@app.get(
+    "/analyses",
+    response_model=list[AnalysisOut],
+    tags=["Saved analyses"],
+    summary="List saved analyses, newest first",
+)
 def list_analyses(
     db: Annotated[Session, Depends(get_db)],
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
@@ -88,7 +100,12 @@ def list_analyses(
     return db.scalars(query).all()
 
 
-@app.get("/analyses/{analysis_id}", response_model=AnalysisOut)
+@app.get(
+    "/analyses/{analysis_id}",
+    response_model=AnalysisOut,
+    tags=["Saved analyses"],
+    summary="Get a saved analysis by ID",
+)
 def get_analysis(analysis_id: int, db: Annotated[Session, Depends(get_db)]):
     record = db.get(Analysis, analysis_id)
     if record is None:
@@ -96,7 +113,12 @@ def get_analysis(analysis_id: int, db: Annotated[Session, Depends(get_db)]):
     return record
 
 
-@app.get("/analyses/{analysis_id}/explain", response_model=Explanation)
+@app.get(
+    "/analyses/{analysis_id}/explain",
+    response_model=Explanation,
+    tags=["Explanation"],
+    summary="Explain a saved analysis by ID with an LLM",
+)
 def explain_analysis(analysis_id: int, db: Annotated[Session, Depends(get_db)]):
     record = db.get(Analysis, analysis_id)
     if record is None:
