@@ -9,13 +9,23 @@ from benford.prompts import build_prompt
 
 
 class Explanation(BaseModel):
-    summary: str = Field(description="Two or three sentences with the main conclusion.")
-    key_points: list[str] = Field(description="Short points explaining the result.")
+    summary: str = Field(
+        description="Two or three sentences: what the result shows and which test to read first. "
+        "Do not repeat details that belong in key_points or limitations."
+    )
+    key_points: list[str] = Field(
+        description="3 to 4 points about the result only: what the numbers and verdicts show, "
+        "where the threshold comes from, and why the tests agree or disagree. "
+        "No warnings about interpretation here."
+    )
     limitations: list[str] = Field(
-        description="Limitations the reader should keep in mind."
+        description="2 to 3 points: limits of the thresholds and of the interpretation, "
+        "such as a deviation being a signal, not proof. "
+        "Do not repeat what is already in summary or key_points."
     )
     sources: list[str] = Field(
-        description="Full APA references of the publications cited, copied from the notes."
+        description="Full APA references copied from the notes' reference lists, "
+        "only for works cited in the answer."
     )
 
 

@@ -18,7 +18,6 @@ Reading the table: the expected MAD falls with n, so a fixed threshold gives man
 
 Why MAD for larger samples: the chi-square test becomes more sensitive as n grows. Sensitivity here means the ability to detect small deviations from Benford's law: the more observations, the smaller the deviation the test can still notice. Real data almost never match a theoretical distribution exactly, so with very many observations the p-value tends to be small, i.e. the test tends to report nonconformity, even when the deviation is practically unimportant (Berkson, 1938, pp. 526-527; Cerqueti & Lupi, 2023, p. 678). In Benford testing this is called the "excess power" or "large n" problem (Cerqueti & Lupi, 2023, p. 678). A small p-value at a large n therefore shows that a deviation is detectable, not that it is large (Cerqueti & Lupi, 2023, p. 679). MAD measures the size of the deviation itself, and in this project's simulation the 0.015 threshold gives almost no false alarms from about 1000 observations. For n of 1000 or more the API therefore recommends MAD and still returns both verdicts and the raw values, because the 0.015 threshold is a convention.
 
-Limits of this simulation: it measures only false alarms on exact Benford data and says nothing about how well each test detects real deviations. Detection power depends on the kind of deviation (Hassler & Hosseinkouchack, 2019, pp. 1767-1768).
 
 ## References
 
