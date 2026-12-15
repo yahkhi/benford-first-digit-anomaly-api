@@ -128,4 +128,4 @@ def explain_analysis(analysis_id: int, db: Annotated[Session, Depends(get_db)]):
     except ValueError as error:
         raise HTTPException(status_code=409, detail=str(error))
     except ExplanationUnavailableError as error:
-        raise HTTPException(status_code=503, detail=str(error))
+        raise HTTPException(status_code=error.status_code, detail=str(error))

@@ -28,9 +28,11 @@ class Settings(BaseSettings):
     embedding_cache_dir: str | None = None
     rag_top_k: int = 5
 
+    llm_enabled: bool = True
     llm_model: str = ""
     google_api_key: SecretStr = SecretStr("")
-    llm_enabled: bool = True
+    llm_timeout: float = 10
+    llm_max_retries: int = 1
 
     @property
     def database_url(self) -> str:
