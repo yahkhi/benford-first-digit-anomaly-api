@@ -1,12 +1,8 @@
 # Chi-square test for the first digit
 
-Pearson's chi-square statistic compares the observed first-digit proportions with Benford's probabilities. Under conformity it follows a chi-square distribution with 8 degrees of freedom for the nine first digits (Cerqueti & Lupi, 2023, pp. 684-685, Eq. 15).
+The chi-square statistic measures how far the observed first-digit frequencies are from the frequencies expected under Benford's law. For each digit, the difference between the observed and the expected frequency is squared, so that positive and negative differences do not cancel each other out, and then divided by the frequency expected under Benford's law. After that, the nine results are added up and the sum is multiplied by the number of observations n (Hassler & Hosseinkouchack, 2019, p. 1765; Cerqueti & Lupi, 2023, p. 684, Eq. 15).
 
-When the data follow Benford's law exactly, the test at the 5% level rejects in about 5% of samples, for n between 100 and 1000 (Hassler & Hosseinkouchack, 2019, p. 1766, Table 1). This project's own simulation gives 4.8% to 5.1% in the same range.
-
-Large samples: with very many observations the p-value tends to be small, i.e. the test tends to report nonconformity, even when the deviation is practically unimportant (Berkson, 1938, pp. 526-527; Cerqueti & Lupi, 2023, p. 678). A small p-value at a large n therefore shows that a deviation is detectable, not that it is large (Cerqueti & Lupi, 2023, p. 679).
-
-The 5% level is a conventional significance level (Cowles & Davis, 1982) and the usual reference point in the Benford literature (Fewster, 2009, p. 31; Hassler & Hosseinkouchack, 2019, p. 1766, Table 1). It is a convention rather than a result: Berkson (1938, p. 530) already called P = 0.05 an arbitrary limit. In this API alpha = 0.05 is a setting (`chi2_alpha`), not a result derived from data.
+Limitations of the 5% significance level: the test reports nonconformity when the p-value is below the significance level, which this API sets to 5%. This 5% level is a conventional significance level (Cowles & Davis, 1982) and a common reference point in the Benford literature (Fewster, 2009, p. 31; Hassler & Hosseinkouchack, 2019, p. 1766, Table 1). It is a convention rather than a result: Berkson (1938, p. 530) already called P = 0.05 an arbitrary limit. In this API alpha = 0.05 is a setting (`chi2_alpha`), not a result derived from data.
 
 ## References
 
