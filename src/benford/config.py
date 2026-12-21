@@ -6,14 +6,14 @@ from sqlalchemy.engine import URL
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    postgres_user: str = "benford"
-    postgres_password: str = "benford"
+    postgres_user: str
+    postgres_password: str
     postgres_db: str = "benford"
     postgres_host: str = "localhost"
     postgres_port: int = 5432
 
-    rabbitmq_user: str = "benford"
-    rabbitmq_password: str = "benford"
+    rabbitmq_user: str
+    rabbitmq_password: str
     rabbitmq_host: str = "localhost"
     rabbitmq_port: int = 5672
 
@@ -31,7 +31,7 @@ class Settings(BaseSettings):
     llm_enabled: bool = True
     llm_model: str = ""
     google_api_key: SecretStr = SecretStr("")
-    llm_timeout: float = 10
+    llm_timeout: float = 90
     llm_max_retries: int = 1
 
     @property
