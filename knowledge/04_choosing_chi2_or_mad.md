@@ -16,7 +16,9 @@ Monte Carlo simulation (scripts/simulate_thresholds.py): 20,000 samples per size
 
 Why chi-square for smaller samples: the chi-square test keeps a false-alarm rate near 5% at every size in the table, as Hassler and Hosseinkouchack (2019, p. 1766, Table 1) also found for n between 100 and 1000. In contrast, the expected MAD falls with n, so a fixed MAD threshold gives many false alarms in small samples (Cerqueti & Lupi, 2023, p. 684). In the table, the 0.015 threshold flags 91.5% of exact Benford samples at n = 100 and 7.1% at n = 500.
 
-Why MAD for larger samples: MAD is widely used in Benford analysis (Cerqueti & Lupi, 2023, p. 679). It measures the size of the deviation itself, and in a large enough sample the 0.015 threshold gives almost no false alarms on exact Benford data. In the table, the 0.015 threshold flags 0.1% of exact Benford samples at n = 1000 and none from n = 2500. The chi-square test is less suitable for large samples: with very many observations, given that a deviation from Benford's law is present, the p-value of the chi-square test tends to be small, i.e. the test tends to report nonconformity, even when the deviation is practically unimportant (Berkson, 1938, pp. 526-527; Cerqueti & Lupi, 2023, p. 678). For n of 1000 or more the API therefore recommends MAD.
+Why MAD for larger samples: in a large enough sample the 0.015 threshold gives almost no false alarms on exact Benford data. In the table, the 0.015 threshold flags 0.1% of exact Benford samples at n = 1000 and none from n = 2500. The chi-square test is less suitable for large samples: with very many observations, given that a deviation from Benford's law is present, the p-value of the chi-square test tends to be small, i.e. the test tends to report nonconformity, even when the deviation is practically unimportant (Berkson, 1938, pp. 526-527; Cerqueti & Lupi, 2023, p. 678). For n of 1000 or more the API therefore recommends MAD.
+
+If at a small n the MAD test reports nonconformity while the chi-square test reports conformity, the MAD verdict may reflect the sample size rather than a real deviation (Cerqueti & Lupi, 2023, p. 684).
 
 ## References
 

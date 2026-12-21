@@ -23,16 +23,28 @@ logger = logging.getLogger(__name__)
 
 class Explanation(BaseModel):
     summary: str = Field(
-        description="Two or three sentences: what the result shows, which test to read first "
-        "and why. Do not repeat details that belong in key_points or limitations."
+        description="Two or three sentences: what each test says about the result "
+        "(conformity or nonconformity) and which test to read first. "
+        "Do not give numbers, n or the reason for the recommendation."
     )
     key_points: list[str] = Field(
-        description="3 to 4 points about the result only: what the numbers and verdicts show, "
-        "where the threshold comes from, and why the tests agree or disagree. "
+        description="Up to 4 points about the result only: "
+        "the numbers and verdicts for both tests; "
+        "why the recommended test is recommended, giving the reason from the notes, "
+        "including where the sample size cutoff of 1000 comes from; "
+        "and, if the tests disagree, explain why in one point only. "
+        "Keep hedges from the notes, such as 'may' and 'tends to'. "
+        "Do not discuss the MAD threshold or the significance level here. "
         "No warnings about interpretation here."
     )
     limitations: list[str] = Field(
-        description="Up to 3 points, each stating one idea: limits of the thresholds and of the interpretation, "
+        description="Up to 3 points, each stating one idea. "
+        "The first point is about the threshold of the MAD test "
+        "if MAD is recommended, or about the significance level of the chi-square test "
+        "if chi-square is recommended; it says where the threshold or level comes from "
+        "and what its limitations are. "
+        "If MAD is recommended, a second point covers how its threshold depends on n. "
+        "The last point covers limits of the interpretation, "
         "such as a deviation being a signal, not proof. "
         "Skip a point if it repeats summary or key_points."
     )

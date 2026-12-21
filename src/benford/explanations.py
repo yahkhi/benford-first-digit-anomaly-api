@@ -7,14 +7,14 @@ from benford.analysis import recommend_test, verdict_from_chi2, verdict_from_mad
 from benford.config import settings
 from benford.explain import Explanation, explain, generate_explanation
 from benford.models import Analysis, AnalysisExplanation, KnowledgeChunk
-from benford.retrieval import build_query, retrieve
+from benford.retrieval import build_queries, retrieve
 
 
 def get_or_create_explanation(
     session: Session,
     analysis: Analysis,
     generate: Callable[[str], Explanation] = generate_explanation,
-    find_notes: Callable[[Session, str], list[KnowledgeChunk]] = retrieve,
+    find_notes: Callable[[Session, list[str]], list[KnowledgeChunk]] = retrieve,
 ) -> Explanation:
     cached = session.scalar(
         select(AnalysisExplanation).where(
@@ -39,13 +39,8 @@ def get_or_create_explanation(
         "verdict_mad": verdict_mad,
         "recommended_test": recommended,
     }
-    query = build_query(
-        n=analysis.n,
-        verdict_chi2=verdict_chi2,
-        verdict_mad=verdict_mad,
-        recommended_test=recommended,
-    )
-    notes = find_notes(session, query)
+    queries = build_queries(recommended)
+    notes = find_notes(session, queries)
     explanation = explain(result, notes, generate=generate)
 
     explanation.sources = [

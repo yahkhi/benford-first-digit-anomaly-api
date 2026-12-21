@@ -7,32 +7,32 @@ from benford.config import settings
 from benford.embeddings import embed_texts
 from benford.models import KnowledgeChunk
 
+TEST_NAMES = {"chi2": "chi-square", "mad": "MAD"}
 
-def build_query(
-    *, n: int, verdict_chi2: str, verdict_mad: str, recommended_test: str
-) -> str:
-    """Transform an analysis result to a short search query."""
-    parts = [
-        f"Benford first-digit test with {n} observations.",
-        f"Chi-square verdict: {verdict_chi2}. MAD verdict: {verdict_mad}.",
-        f"Recommended test: {recommended_test}.",
-        "How to interpret this result, and what are the limitations?",
-        "Where do the chi-square significance level and the MAD nonconformity threshold come from?",
+
+def build_queries(recommended_test: str) -> list[str]:
+    name = TEST_NAMES[recommended_test]
+    return [
+        f"What is the {name} test and how does it work?",
+        f"Why is the {name} test recommended, and what are its limitations?",
+        "How should this result be interpreted, and what are its limits?",
     ]
-    if verdict_chi2 != verdict_mad:
-        parts.append("The chi-square test and the MAD test disagree.")
-    return " ".join(parts)
 
 
 def retrieve(
     session: Session,
-    query: str,
+    queries: list[str],
     embed: Callable[[list[str]], list[list[float]]] = embed_texts,
 ) -> list[KnowledgeChunk]:
-    [vector] = embed([query])
-    stmt = (
-        select(KnowledgeChunk)
-        .order_by(KnowledgeChunk.embedding.cosine_distance(vector))
-        .limit(settings.rag_top_k)
-    )
-    return list(session.scalars(stmt))
+    rankings = []
+    for vector in embed(queries):
+        stmt = select(KnowledgeChunk).order_by(
+            KnowledgeChunk.embedding.cosine_distance(vector)
+        )
+        rankings.append(list(session.scalars(stmt)))
+
+    notes: dict[int, KnowledgeChunk] = {}
+    for same_position in zip(*rankings):
+        for note in same_position:
+            notes.setdefault(note.id, note)
+    return list(notes.values())[: settings.rag_top_k]
