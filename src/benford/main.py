@@ -54,10 +54,15 @@ def analyze_file(
     db.add(record)
     db.commit()
 
+    recommended = recommend_test(result.n)
+    verdict_recommended = (
+        result.verdict_chi2 if recommended == "chi2" else result.verdict_mad
+    )
     return {
         "id": record.id,
         **asdict(result),
-        "recommended_test": recommend_test(result.n),
+        "recommended_test": recommended,
+        "verdict_recommended": verdict_recommended,
     }
 
 

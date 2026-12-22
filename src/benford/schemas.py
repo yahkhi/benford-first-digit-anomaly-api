@@ -40,3 +40,12 @@ class AnalysisOut(BaseModel):
         if self.mad is None:
             return None
         return verdict_from_mad(self.mad)
+
+    @computed_field
+    @property
+    def verdict_recommended(self) -> str | None:
+        if self.recommended_test == "chi2":
+            return self.verdict_chi2
+        if self.recommended_test == "mad":
+            return self.verdict_mad
+        return None
