@@ -17,7 +17,7 @@ from benford.models import Analysis
 from benford.schemas import AnalysisOut
 from benford.tasks import run_analysis
 
-app = FastAPI(title="Benford First-Digit Test API")
+app = FastAPI(title="Benford First-Digit Anomaly API")
 
 
 @app.get("/health", tags=["System"], summary="Check that the API is running")
