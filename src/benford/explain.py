@@ -28,24 +28,28 @@ class Explanation(BaseModel):
         "Do not give numbers, n or the reason for the recommendation."
     )
     key_points: list[str] = Field(
-        description="Up to 4 points about the result only: "
+        description="Up to 4 points about the result only, each stating a different idea: "
         "the numbers and verdicts for both tests; "
         "why the recommended test is recommended, giving the reason from the notes, "
-        "including where the sample size cutoff of 1000 comes from; "
-        "and, if the tests disagree, explain why in one point only. "
-        "Keep hedges from the notes, such as 'may' and 'tends to'. "
+        "not only that n is below or above 1000, and saying that the cutoff of 1000 "
+        "is a design choice of this project based on its own simulation; "
+        "and, only if the tests disagree, why. "
         "Do not discuss the MAD threshold or the significance level here. "
-        "No warnings about interpretation here."
+        "No warnings about interpretation here. "
+        "Skip a point if it repeats summary or an earlier point."
     )
     limitations: list[str] = Field(
-        description="Up to 3 points, each stating one idea. "
+        description="Up to 3 points, each stating a different idea. "
         "The first point is about the threshold of the MAD test "
         "if MAD is recommended, or about the significance level of the chi-square test "
         "if chi-square is recommended; it says where the threshold or level comes from "
         "and what its limitations are. "
-        "If MAD is recommended, a second point covers how its threshold depends on n. "
-        "The last point covers limits of the interpretation, "
-        "such as a deviation being a signal, not proof. "
+        "If MAD is recommended, a second point covers how its threshold depends on n "
+        "and what follows from it for this sample size. "
+        "The last point is always a limit of the interpretation that matches "
+        "verdict_recommended in RESULT: if it is nonconformity, "
+        "nonconformity is a signal, not proof; if it is conformity, "
+        "conformity does not prove that the data were not manipulated. "
         "Skip a point if it repeats summary or key_points."
     )
     sources: list[str] = Field(
@@ -70,7 +74,7 @@ def generate_explanation(prompt: str) -> Explanation:
     llm = ChatGoogleGenerativeAI(
         model=settings.llm_model,
         api_key=settings.google_api_key.get_secret_value(),
-        thinking_level="low",
+        thinking_level=settings.llm_thinking_level,
         timeout=settings.llm_timeout,
         max_retries=settings.llm_max_retries,
     )

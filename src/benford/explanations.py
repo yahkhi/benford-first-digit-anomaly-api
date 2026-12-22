@@ -30,6 +30,7 @@ def get_or_create_explanation(
     verdict_chi2 = verdict_from_chi2(analysis.p_value)
     verdict_mad = verdict_from_mad(analysis.mad)
     recommended = recommend_test(analysis.n)
+    verdict_recommended = verdict_chi2 if recommended == "chi2" else verdict_mad
     result = {
         "n": analysis.n,
         "chi2": analysis.chi2,
@@ -38,16 +39,17 @@ def get_or_create_explanation(
         "verdict_chi2": verdict_chi2,
         "verdict_mad": verdict_mad,
         "recommended_test": recommended,
+        "verdict_recommended": verdict_recommended,
     }
     queries = build_queries(recommended)
     notes = find_notes(session, queries)
     explanation = explain(result, notes, generate=generate)
 
-    explanation.sources = [
+    explanation.sources = sorted(
         source
         for source in explanation.sources
         if any(source in note.content for note in notes)
-    ]
+    )
 
     session.add(
         AnalysisExplanation(

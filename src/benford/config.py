@@ -33,6 +33,7 @@ class Settings(BaseSettings):
     google_api_key: SecretStr = SecretStr("")
     llm_timeout: float = 90
     llm_max_retries: int = 1
+    llm_thinking_level: str = "medium"
 
     @property
     def database_url(self) -> str:

@@ -1,6 +1,6 @@
 # Chi-square test: significance level and its limitations
 
-The significance level of 5% is a conventional level (Cowles & Davis, 1982) and a common reference point in the Benford literature (Fewster, 2009, p. 31; Hassler & Hosseinkouchack, 2019, p. 1766, Table 1). It is a convention rather than a result: Berkson (1938, p. 530) already called P = 0.05 an arbitrary limit. In this API alpha = 0.05 is a setting (`chi2_alpha`), not a result derived from data.
+The significance level of 5% is a conventional level (Cowles & Davis, 1982) and a common reference point in the Benford literature (Fewster, 2009, p. 31; Hassler & Hosseinkouchack, 2019, p. 1766, Table 1). It is a convention rather than a result. Berkson (1938, p. 530) called P = 0.05 an arbitrary limit. In this API, alpha = 0.05 is a setting (`chi2_alpha`), not a result derived from data.
 
 ## References
 
